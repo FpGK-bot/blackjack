@@ -1,18 +1,46 @@
 # Blackjack
 
-Play a hand in the terminal or simulate thousands of rounds to see how often a fixed hit strategy wins. Both modes use Python's standard library.
+How often does the Hi-Lo count change a blackjack player's decisions? This Python project compares a basic-strategy player, a passive card counter and an active Hi-Lo player under the same six-deck rules. It also includes a single-deck terminal game and a simpler simulator for experimenting with hit thresholds.
 
 ## Quick start
 
-With Python 3.10 or later installed, run these commands in a terminal.
+Use Python 3.10 or later. All scripts use the standard library. If you already have the project open in VS Code, open a terminal in the project folder and skip the clone step.
 
 ```sh
 git clone https://github.com/FpGK-bot/blackjack.git
 cd blackjack
-python blackjack.py
 ```
 
-On Windows, you can use `py` in place of `python`.
+### Choose a simulator
+
+| Goal | Command | What to look for |
+|---|---|---|
+| Establish a [basic-strategy baseline](basic_strategy.py) | `python basic_strategy.py --rounds 100000 --seed 42` | Round outcomes and net return |
+| [Track Hi-Lo](hi_lo_count.py) without changing play | `python hi_lo_count.py --rounds 100000 --seed 42` | Average return grouped by count before each deal |
+| [Use Hi-Lo to make decisions](hi_lo_strategy.py) | `python hi_lo_strategy.py --rounds 100000 --seed 42` | Moves that changed and overall net return |
+| [Validate the baseline](validate_strategy.py) | `python validate_strategy.py` | Tests and a JSON report with a confidence interval |
+| [Play in the terminal](blackjack.py) | `python blackjack.py` | Your cards and the dealer's visible card |
+| [Test a fixed threshold](auto.py) | `python auto.py --games 10000 --hit 17` | Wins, losses and ties |
+
+On Windows, you can use `py` in place of `python`. Keep the Python files together so the simulators can import the shared game rules.
+
+### How to compare the results
+
+The three six-deck modes start each round with one unit. A **round** can produce several **hands** through splitting. If one hand wins two units and another loses one, the round counts as a win worth one net unit. Net return is the sum of all payouts after losses divided by the number of rounds.
+
+With the same seed, round count and Python version, the passive counter should reproduce the baseline's net return. The active player may draw different cards, which changes later deals. Its decision count compares each move with what basic strategy would choose in that same situation. A single round can contain several changed decisions.
+
+### Example run
+
+These results use 1,000,000 rounds and seed 42. The active player's 34,552 changes included 21,321 hits changed to stands, 9,444 stands changed to hits, 2,891 hits changed to doubles and 896 stands changed to splits.
+
+| Six-deck mode | Hands including splits | Changed decisions | Net return |
+|---|---:|---:|---:|
+| Basic strategy | 1,027,825 | 0 | −0.355% |
+| Passive Hi-Lo | 1,027,825 | 0 | −0.355% |
+| Active Hi-Lo | 1,028,677 | 34,552 | −0.361% |
+
+This example shows that the count affects play. To assess which strategy performs better, repeat both strategies across independent seeds and estimate uncertainty in the return difference. The current validation report covers basic strategy only.
 
 ## Play against the dealer
 
@@ -102,7 +130,7 @@ The script prints the saved path. It tries `results/` in the current directory f
 python -m unittest -v
 ```
 
-The standard suite includes fixed deals for the interactive, fixed-threshold and basic-strategy games. Run the separate validation command above for the additional regression and reporting checks.
+The standard suite checks game outcomes, Hi-Lo card values, shuffle resets, hidden-card handling, decision thresholds and agreement with basic strategy when deviations are disabled. Run the separate validation command above for additional baseline and reporting checks.
 
 ## License
 
