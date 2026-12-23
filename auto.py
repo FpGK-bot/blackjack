@@ -1,6 +1,8 @@
 """Simulate blackjack with a fixed player hit threshold and a fresh deck per round."""
 
+import argparse
 import random
+import statistics
 from collections import Counter
 
 
@@ -83,15 +85,36 @@ def read_number(prompt, maximum=None):
 
 
 def main():
-    repetitions = read_number("Repetitions: ")
-    player_hit = read_number("Player hits below (1-21): ", 21)
-    results = simulate(repetitions, player_hit)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--simulations", type=int, default=1, help="Number of simulations")
+    parser.add_argument("--games", type=int, help="Games per simulation")
+    parser.add_argument("--hit", type=int, choices=range(1, 22), help="Hit below this total")
+    args = parser.parse_args()
+    if args.simulations < 1 or (args.games is not None and args.games < 1):
+        parser.error("Simulations and games must both be positive.")
+    games = args.games or read_number("Games per simulation: ")
+    player_hit = args.hit or read_number("Player hits below (1-21): ", 21)
+    results = Counter()
+    rates = []
+    print(f"Running {args.simulations:,} simulation(s) of {games:,} games...", flush=True)
+    for _ in range(args.simulations):
+        batch = simulate(games, player_hit)
+        results.update(batch)
+        rates.append(batch["Player"] / games)
 
-    print(f"\nGames: {repetitions:,}")
+    total = games * args.simulations
+    print(f"\nGames: {total:,}")
     print(f"Player hits below {player_hit}. Dealer stands on all 17s.")
     for outcome, label in [("Player", "Player wins"), ("Dealer", "Dealer wins"), ("Tie", "Ties")]:
         count = results[outcome]
-        print(f"{label:<12} {count:>10,}  {count / repetitions:>7.2%}")
+        print(f"{label:<12} {count:>10,}  {count / total:>7.2%}")
+
+    if args.simulations > 1:
+        print("\nPlayer win rate across simulations")
+        print(f"Average: {statistics.mean(rates):.2%}")
+        print(f"Minimum: {min(rates):.2%}")
+        print(f"Maximum: {max(rates):.2%}")
+        print(f"Standard deviation: {statistics.pstdev(rates) * 100:.2f} percentage points")
 
 
 if __name__ == "__main__":

@@ -18,7 +18,17 @@ On Windows, you can use `py` in place of `python`.
 
 Run [blackjack.py](blackjack.py). The dealer shows one card. Type `h` to hit or `s` to stand. At 21 your turn ends automatically. After the result, enter `y` to play again or `n` to quit.
 
-## Simulate a strategy
+## Simulate basic strategy without counting
+
+```sh
+python basic_strategy.py --rounds 1000000 --seed 42
+```
+
+Omit the seed for a new shuffle sequence. The player follows the [multi-deck strategy chart](https://wizardofodds.com/games/blackjack/strategy/4-decks/) using the current hand and dealer upcard. The six decks stay in play until a round ends with 78 cards or fewer left. The dealer checks for blackjack and stands on soft 17. Players may double on any first two cards, including after splitting, and split to four hands. Split aces get one card each and cannot be split again. There is no surrender or insurance.
+
+A natural blackjack pays 3 to 2. Split-hand 21 pays even money. Wins, losses and break-even rounds use the combined net result of all split hands. Return divides net units by initial rounds and includes doubles and splits. This is a separate simulation from the fixed-threshold game.
+
+## Simulate a fixed threshold
 
 ```sh
 python auto.py
@@ -30,7 +40,15 @@ The summary shows player wins, dealer wins and ties as counts and percentages of
 
 [auto.py](auto.py) contains the simulator. The earlier command `python blackjack_v2.py` also works.
 
-## Rules in both modes
+### Run 1,000 simulations automatically
+
+```sh
+python auto.py --simulations 1000 --games 1000 --hit 17
+```
+
+This plays one million games in 1,000 groups of 1,000. The player stands on 17 or higher. The program reports overall counts and the average, minimum, maximum and population standard deviation of the player win rates across groups. Omit `--simulations` to run a single group.
+
+## Rules for interactive and fixed-threshold modes
 
 - A fresh 52-card deck is dealt without replacement each round.
 - Face cards count as 10. An ace counts as 11 when possible and 1 otherwise.

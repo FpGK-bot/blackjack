@@ -64,6 +64,20 @@ class BlackjackTests(unittest.TestCase):
             self.assertEqual(sum(results.values()), 100)
             self.assertLessEqual(set(results), {"Player", "Dealer", "Tie"})
 
+    def test_batch_summary(self):
+        batches = [auto.Counter(Player=1, Dealer=3), auto.Counter(Player=3, Tie=1)]
+        args = ["auto.py", "--simulations", "2", "--games", "4", "--hit", "16"]
+        with (
+            patch("sys.argv", args),
+            patch.object(auto, "simulate", side_effect=batches) as simulate,
+            redirect_stdout(StringIO()) as output,
+        ):
+            auto.main()
+        self.assertEqual([call.args for call in simulate.call_args_list], [(4, 16)] * 2)
+        for expected in ("Games: 8", "Average: 50.00%", "Minimum: 25.00%",
+                         "Maximum: 75.00%", "Standard deviation: 25.00 percentage points"):
+            self.assertIn(expected, output.getvalue())
+
     def test_invalid_settings(self):
         for games, threshold in [(0, 17), (1, 0), (1, 22)]:
             with self.assertRaises(ValueError):
