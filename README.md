@@ -56,13 +56,31 @@ This plays one million games in 1,000 groups of 1,000. The player stands on 17 o
 - A player who goes over 21 loses immediately. Otherwise the dealer draws below 17 and stands on every 17, including ace and six.
 - A dealer bust gives the player the win. Otherwise the higher total wins and equal totals tie.
 
+## Validate basic strategy and save a report
+
+Run the nine baseline checks without starting a batch.
+
+```sh
+python validate_strategy.py --check-only
+```
+
+For a million rounds, run 20 independent simulations of 50,000 rounds each with seeds 1 through 20. These are the defaults. The script runs the checks first and stops if any fail or are skipped.
+
+```sh
+python validate_strategy.py --runs 20 --rounds 50000 --seed 1
+```
+
+The JSON report records the game rules, seeds, Python version, source hashes, individual results and totals. The approximate 95% confidence interval estimates uncertainty in the mean net return per original unit. It uses the variation across run averages and a Student's t critical value. Use at least two runs.
+
+The script prints the saved path. It tries `results/` in the current directory first, then `BlackjackReports/` in your home directory if the first save fails. Use `--output results/my_run.json` to choose a new file explicitly. Explicit paths have no fallback and existing reports are never overwritten.
+
 ## Tests
 
 ```sh
 python -m unittest -v
 ```
 
-The tests use fixed deals to check both modes against the same expected outcomes.
+The standard suite includes fixed deals for the interactive, fixed-threshold and basic-strategy games. Run the separate validation command above for the additional regression and reporting checks.
 
 ## License
 
