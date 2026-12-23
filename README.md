@@ -28,6 +28,18 @@ Omit the seed for a new shuffle sequence. The player follows the [multi-deck str
 
 A natural blackjack pays 3 to 2. Split-hand 21 pays even money. Wins, losses and break-even rounds use the combined net result of all split hands. Return divides net units by initial rounds and includes doubles and splits. This is a separate simulation from the fixed-threshold game.
 
+## Observe Hi-Lo on the same deals
+
+```sh
+python hi_lo.py --rounds 1000000 --seed 42
+```
+
+[hi_lo.py](hi_lo.py) measures an error-free [Hi-Lo count](https://wizardofodds.com/games/blackjack/card-counting/high-low/) alongside the six-deck player. With the same seed and rounds it reproduces the basic-strategy outcomes. Initial stakes stay at one unit and the player makes no count-based changes.
+
+The running count starts at zero after every shuffle. Cards 2 through 6 add one, 7 through 9 add zero, and aces and ten-valued cards subtract one. The simulation assumes all cards become visible by settlement, including the dealer's hidden card after a player bust. Each round uses only cards observed in earlier rounds. True count divides the running count by the exact number of remaining decks.
+
+The table groups returns by pre-deal true count. For example, the interval `[-1, 0)` includes −1 and excludes 0. Small groups can have wide uncertainty. To save one row per round, append `--csv observations.csv` using a new writable path. The file records shoe and round numbers, cards remaining, both counts, cards dealt, final hand count and net units.
+
 ## Simulate a fixed threshold
 
 ```sh
