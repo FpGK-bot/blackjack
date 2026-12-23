@@ -99,7 +99,8 @@ def main():
     print(f"Hi-Lo decisions | seed {args.seed} | {args.rounds:,} rounds | {stats['hands']:,} hands")
     for key in ("wins", "losses", "even"):
         print(f"{key.title()}: {stats[key]:,}")
-    print(f"Net return per initial unit: {stats['net'] / args.rounds:+.3%}")
+    print(f"Net units: {stats['net']:+,.1f}")
+    print(f"Net return per initial unit: {stats['net'] / args.rounds:+.4%}")
     print(f"Decisions changed from basic strategy: {sum(changes.values()):,}")
     for (basic, action), count in sorted(changes.items()):
         print(f"  {basic} -> {action}: {count:,}")

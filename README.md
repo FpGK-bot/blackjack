@@ -1,6 +1,6 @@
 # Blackjack
 
-How often does the Hi-Lo count change a blackjack player's decisions? This Python project compares a basic-strategy player, a passive card counter and an active Hi-Lo player under the same six-deck rules. It also includes a single-deck terminal game and a simpler simulator for experimenting with hit thresholds.
+This project compares four six-deck blackjack players to isolate how counting affects playing decisions, initial stakes and their combined results. It also includes a single-deck terminal game and a simpler simulator for experimenting with hit thresholds.
 
 ## Quick start
 
@@ -13,11 +13,23 @@ cd blackjack
 
 ### Choose a simulator
 
+Open any of these four files in VS Code and click **Run Python File**, or use the commands from the repository root. Specify the same seed and round count for comparisons.
+
+| Player | Count changes moves | Count changes initial stake | Command |
+|---|---|---|---|
+| [Basic strategy](basic_strategy.py) | No | No | `python basic_strategy.py --seed 42` |
+| [Hi-Lo moves only](strategies/hi_lo/hi_lo_moves_only.py) | Yes | No | `python strategies/hi_lo/hi_lo_moves_only.py --seed 42` |
+| [Hi-Lo bet sizing only](strategies/hi_lo/hi_lo_bet_sizing_only.py) | No | Yes | `python strategies/hi_lo/hi_lo_bet_sizing_only.py --seed 42` |
+| [Hi-Lo both](strategies/hi_lo/hi_lo_both.py) | Yes | Yes | `python strategies/hi_lo/hi_lo_both.py --seed 42` |
+
+Each command defaults to 100,000 rounds. Append `--rounds 1000000` for one million. The scripts in [strategies/hi_lo](strategies/hi_lo/) share the playing and sizing logic in the project root.
+
+### Additional tools
+
 | Goal | Command | What to look for |
 |---|---|---|
-| Establish a [basic-strategy baseline](basic_strategy.py) | `python basic_strategy.py --rounds 100000 --seed 42` | Round outcomes and net return |
 | [Track Hi-Lo](hi_lo_count.py) without changing play | `python hi_lo_count.py --rounds 100000 --seed 42` | Average return grouped by count before each deal |
-| [Use Hi-Lo to make decisions](hi_lo_strategy.py) | `python hi_lo_strategy.py --rounds 100000 --seed 42` | Moves that changed and overall net return |
+| [Compare stake sizing for both players](hi_lo_strategy_bet_sizing.py) | `python hi_lo_strategy_bet_sizing.py --both --rounds 100000 --seed 42` | Fixed and variable stakes on the same deals within each strategy |
 | [Validate the baseline](validate_strategy.py) | `python validate_strategy.py` | Tests and a JSON report with a confidence interval |
 | [Play in the terminal](blackjack.py) | `python blackjack.py` | Your cards and the dealer's visible card |
 | [Test a fixed threshold](auto.py) | `python auto.py --games 10000 --hit 17` | Wins, losses and ties |
@@ -26,7 +38,7 @@ On Windows, you can use `py` in place of `python`. Keep the Python files togethe
 
 ### How to compare the results
 
-The three six-deck modes start each round with one unit. A **round** can produce several **hands** through splitting. If one hand wins two units and another loses one, the round counts as a win worth one net unit. Net return is the sum of all payouts after losses divided by the number of rounds.
+A **round** can produce several **hands** through splitting. If one hand wins two units and another loses one, the round counts as a win worth one net unit. Divide net units by the sum of initial stakes to compare returns across schedules. The fixed-stake players start each round with one unit.
 
 With the same seed, round count and Python version, the passive counter should reproduce the baseline's net return. The active player may draw different cards, which changes later deals. Its decision count compares each move with what basic strategy would choose in that same situation. A single round can contain several changed decisions.
 
@@ -77,6 +89,18 @@ python hi_lo_strategy.py --rounds 1000000 --seed 42
 [hi_lo_strategy.py](hi_lo_strategy.py) applies the 17 playing decisions from the [Illustrious 18](https://wizardofodds.com/games/blackjack/card-counting/high-low/) available under this game's rules. Insurance is disabled. The initial stake stays at one unit. Doubles and splits still change the total amount at risk.
 
 The player updates the running count as cards become visible, excludes the dealer's hidden card until settlement and starts at zero after a shuffle. Each decision uses the unrounded count divided by the exact number of decks still in the shoe. The summary counts changes relative to basic strategy on hands the active player actually encountered. Different moves can consume different cards, so the same seed does not guarantee matching rounds between strategies.
+
+## Compare fixed and variable stakes
+
+```sh
+python hi_lo_strategy_bet_sizing.py --both --rounds 1000000 --seed 42
+```
+
+This command reports all four variants. Omit `--both` to compare only the two players using Hi-Lo decisions. The original basic-strategy file remains the no-count control.
+
+Each player runs once with two simultaneous ledgers. One records a single initial unit per round. The other uses an experimental pre-deal true count rounded down and bounded between one and four simulated units. Both use the same payouts, including doubles, splits and natural blackjacks. Only the active player uses the count for playing decisions. Neither ledger affects which cards are dealt.
+
+Return is net units divided by total initial stakes. Extra stakes on doubles and splits affect net units only. Maximum drawdown is the largest drop in cumulative net units from an earlier peak, measured after each round. The simulation assumes unlimited funding and has no stopping rule. The schedule is a research assumption. One seed cannot establish profitability or an optimal schedule.
 
 ## Simulate a fixed threshold
 
