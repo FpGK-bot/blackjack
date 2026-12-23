@@ -31,14 +31,24 @@ A natural blackjack pays 3 to 2. Split-hand 21 pays even money. Wins, losses and
 ## Observe Hi-Lo on the same deals
 
 ```sh
-python hi_lo.py --rounds 1000000 --seed 42
+python hi_lo_count.py --rounds 1000000 --seed 42
 ```
 
-[hi_lo.py](hi_lo.py) measures an error-free [Hi-Lo count](https://wizardofodds.com/games/blackjack/card-counting/high-low/) alongside the six-deck player. With the same seed and rounds it reproduces the basic-strategy outcomes. Initial stakes stay at one unit and the player makes no count-based changes.
+[hi_lo_count.py](hi_lo_count.py) measures an error-free [Hi-Lo count](https://wizardofodds.com/games/blackjack/card-counting/high-low/) alongside the six-deck player. With the same seed and rounds it reproduces the basic-strategy outcomes. Initial stakes stay at one unit and the player makes no count-based changes.
 
 The running count starts at zero after every shuffle. Cards 2 through 6 add one, 7 through 9 add zero, and aces and ten-valued cards subtract one. The simulation assumes all cards become visible by settlement, including the dealer's hidden card after a player bust. Each round uses only cards observed in earlier rounds. True count divides the running count by the exact number of remaining decks.
 
 The table groups returns by pre-deal true count. For example, the interval `[-1, 0)` includes −1 and excludes 0. Small groups can have wide uncertainty. To save one row per round, append `--csv observations.csv` using a new writable path. The file records shoe and round numbers, cards remaining, both counts, cards dealt, final hand count and net units.
+
+## Play with count-dependent decisions
+
+```sh
+python hi_lo_strategy.py --rounds 1000000 --seed 42
+```
+
+[hi_lo_strategy.py](hi_lo_strategy.py) applies the 17 playing decisions from the [Illustrious 18](https://wizardofodds.com/games/blackjack/card-counting/high-low/) available under this game's rules. Insurance is disabled. The initial stake stays at one unit. Doubles and splits still change the total amount at risk.
+
+The player updates the running count as cards become visible, excludes the dealer's hidden card until settlement and starts at zero after a shuffle. Each decision uses the unrounded count divided by the exact number of decks still in the shoe. The summary counts changes relative to basic strategy on hands the active player actually encountered. Different moves can consume different cards, so the same seed does not guarantee matching rounds between strategies.
 
 ## Simulate a fixed threshold
 

@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 import basic_strategy
-import hi_lo
+import hi_lo_count as hi_lo
 
 
 class HiLoTests(unittest.TestCase):

@@ -54,8 +54,10 @@ def decide(hand, upcard, can_split=True):
     return "hit"
 
 
-def play_round(shoe):
+def play_round(shoe, choose=None):
     """Return each final hand's net payout in units of the original stake."""
+    if choose is None:
+        choose = decide
     player = [shoe.pop()]
     dealer = [shoe.pop()]
     player.append(shoe.pop())
@@ -78,7 +80,7 @@ def play_round(shoe):
                 finished.append((score(hand)[0], 1))
                 continue
         while True:
-            action = decide(hand, dealer[0], hand_count < 4)
+            action = choose(hand, dealer[0], hand_count < 4)
             if action == "split":
                 pending.extend([[hand[1]], [hand[0]]])
                 hand_count += 1
